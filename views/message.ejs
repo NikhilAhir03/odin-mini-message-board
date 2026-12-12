@@ -1,0 +1,11 @@
+<%- include("partials/header") %>
+<article class="message message-details">
+  <h1>Message from <%= message.username %></h1>
+  <p class="message-meta">
+    Posted <time datetime="<%= message.added.toISOString() %>"><%= formatDate(message.added) %></time>
+  </p>
+  <p class="message-text"><%= message.text %></p>
+</article>
+
+<p><a href="/">Back to all messages</a></p>
+<%- include("partials/footer") %>
