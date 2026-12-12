@@ -1,23 +1,24 @@
-// The messages are kept in an array for now, so they reset when the server restarts.
-// The functions are async so they can later be swapped for database queries.
-let nextId = 1;
+const pool = require("./pool");
 
-const messages = [
-  { id: nextId++, username: "Amando", text: "Hi there!", added: new Date() },
-  { id: nextId++, username: "Charles", text: "Hello World!", added: new Date() },
-];
+// Biggest value a PostgreSQL INTEGER column can hold
+const MAX_ID = 2147483647;
 
 async function getAllMessages() {
-  // Newest first
-  return [...messages].reverse();
+  const { rows } = await pool.query("SELECT * FROM messages ORDER BY added DESC, id DESC");
+  return rows;
 }
 
 async function getMessageById(id) {
-  return messages.find((message) => message.id === id) ?? null;
+  if (!Number.isInteger(id) || id < 1 || id > MAX_ID) {
+    return null;
+  }
+
+  const { rows } = await pool.query("SELECT * FROM messages WHERE id = $1", [id]);
+  return rows[0] ?? null;
 }
 
 async function addMessage(username, text) {
-  messages.push({ id: nextId++, username, text, added: new Date() });
+  await pool.query("INSERT INTO messages (username, text) VALUES ($1, $2)", [username, text]);
 }
 
 module.exports = {
